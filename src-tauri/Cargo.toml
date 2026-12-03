@@ -1,0 +1,27 @@
+[package]
+name = "apk-downloader"
+description = "Baixe o APK original de um app gratuito da Play Store sem terminal."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+default-run = "apk-downloader"
+
+[lib]
+name = "apk_downloader_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+apkdl-core = { path = "../crates/core" }
+# 2.5+: cookies_for_url / cookies na janela de login
+tauri = { version = "2.5", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+keyring = { version = "3", features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# já vem com o Tauri; usado só para o timer da janela de login
+tokio = { version = "1", features = ["time"] }

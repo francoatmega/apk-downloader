@@ -1,0 +1,18 @@
+[package]
+name = "apkdl-core"
+description = "Núcleo sem dependências: validação de entrada, integração com o apkeep, classificação de erros e mascaramento de tokens."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+# apkeep falso usado nos testes de integração (saídas gravadas, sem tocar no Google).
+[[bin]]
+name = "fake_apkeep"
+path = "src/bin/fake_apkeep.rs"
+test = false
+doc = false
+
+[dependencies]

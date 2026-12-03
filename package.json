@@ -1,0 +1,16 @@
+{
+  "name": "apk-downloader",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Baixe o APK original de um app gratuito da Play Store sem terminal.",
+  "license": "MIT",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "ui": "npx --yes serve ui"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.5.0"
+  }
+}

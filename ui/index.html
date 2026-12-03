@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>APK Downloader</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <main id="app">
+      <!-- Configuração inicial: apkeep ausente ou antigo -->
+      <section id="screen-setup" class="screen" hidden aria-labelledby="setup-title">
+        <h1 id="setup-title" data-i18n="setup.title"></h1>
+        <p id="setup-message"></p>
+        <p id="setup-path" class="muted mono"></p>
+        <div class="actions column">
+          <button type="button" id="setup-install" class="link-button" data-i18n="setup.install"></button>
+          <button type="button" id="setup-recheck" class="primary" data-i18n="setup.recheck"></button>
+          <button type="button" id="setup-pick" data-i18n="setup.pick"></button>
+        </div>
+      </section>
+
+      <!-- Principal -->
+      <section id="screen-main" class="screen" hidden aria-labelledby="main-title">
+        <header class="bar">
+          <h1 id="main-title" data-i18n="app.title"></h1>
+          <button type="button" id="open-settings" class="icon" data-i18n-aria="common.settings">⚙</button>
+        </header>
+
+        <div id="update-banner" class="banner" hidden>
+          <button type="button" id="update-link" class="link-button"></button>
+        </div>
+
+        <form id="download-form" novalidate>
+          <label for="app-input" data-i18n="main.input.label"></label>
+          <input id="app-input" type="text" autocomplete="off" spellcheck="false" autofocus
+                 data-i18n-placeholder="main.input.placeholder" aria-describedby="input-feedback" />
+          <p id="input-feedback" class="feedback" aria-live="polite"></p>
+
+          <dl class="facts">
+            <div>
+              <dt data-i18n="main.folder"></dt>
+              <dd>
+                <span id="folder-path" class="mono ellipsis"></span>
+                <button type="button" id="change-folder" class="link-button" data-i18n="main.folder.change"></button>
+              </dd>
+            </div>
+            <div>
+              <dt data-i18n="main.account"></dt>
+              <dd id="account-email"></dd>
+            </div>
+          </dl>
+
+          <button type="submit" id="download-button" class="primary wide" disabled data-i18n="main.download"></button>
+        </form>
+      </section>
+
+      <!-- Login -->
+      <section id="screen-login" class="screen" hidden aria-labelledby="login-title">
+        <h1 id="login-title" data-i18n="login.title"></h1>
+        <p id="login-notice" class="notice" hidden></p>
+        <div class="warning" role="note">
+          <strong data-i18n="login.warning.title"></strong>
+          <p data-i18n="login.warning.body"></p>
+        </div>
+        <form id="login-form" novalidate>
+          <label for="login-email" data-i18n="login.email"></label>
+          <input id="login-email" type="email" autocomplete="email" spellcheck="false" aria-describedby="login-feedback" />
+          <p id="login-feedback" class="feedback" aria-live="polite"></p>
+          <div class="actions column">
+            <button type="submit" class="primary wide" data-i18n="login.submit"></button>
+            <button type="button" id="login-manual" class="link-button" data-i18n="login.manual"></button>
+            <button type="button" id="login-back" data-i18n="common.back"></button>
+          </div>
+        </form>
+        <div id="login-waiting" class="waiting" hidden aria-live="polite">
+          <div class="spinner" aria-hidden="true"></div>
+          <p id="login-waiting-text"></p>
+          <button type="button" id="login-cancel" data-i18n="common.cancel"></button>
+        </div>
+      </section>
+
+      <!-- Plano B: modo manual guiado -->
+      <section id="screen-manual" class="screen" hidden aria-labelledby="manual-title">
+        <h1 id="manual-title" data-i18n="manual.title"></h1>
+        <p id="manual-notice" class="notice"></p>
+        <p data-i18n="manual.intro"></p>
+        <ol class="steps">
+          <li><span class="step-icon" aria-hidden="true">🌐</span><span data-i18n="manual.step1"></span></li>
+          <li><span class="step-icon" aria-hidden="true">✅</span><span data-i18n="manual.step2"></span></li>
+          <li><span class="step-icon" aria-hidden="true">🛠</span><span data-i18n="manual.step3"></span></li>
+          <li><span class="step-icon" aria-hidden="true">📋</span><span data-i18n="manual.step4"></span></li>
+        </ol>
+        <button type="button" id="manual-open" data-i18n="manual.open"></button>
+        <form id="manual-form" novalidate>
+          <label for="manual-email" data-i18n="login.email"></label>
+          <input id="manual-email" type="email" autocomplete="email" spellcheck="false" />
+          <label for="manual-cookie" data-i18n="manual.cookie"></label>
+          <textarea id="manual-cookie" rows="3" spellcheck="false" autocomplete="off" aria-describedby="manual-feedback"></textarea>
+          <p id="manual-feedback" class="feedback" aria-live="polite"></p>
+          <div class="actions">
+            <button type="button" id="manual-back" data-i18n="common.back"></button>
+            <button type="submit" id="manual-submit" class="primary" data-i18n="manual.submit"></button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Progresso -->
+      <section id="screen-progress" class="screen" hidden aria-labelledby="progress-title">
+        <h1 id="progress-title" data-i18n="progress.title"></h1>
+        <p id="progress-package" class="mono"></p>
+        <div class="progress indeterminate" role="progressbar" aria-labelledby="progress-title" aria-valuetext="">
+          <div class="progress-fill"></div>
+        </div>
+        <p id="progress-bytes" class="muted" aria-live="polite"></p>
+        <div class="actions">
+          <button type="button" id="progress-cancel" data-i18n="common.cancel"></button>
+        </div>
+      </section>
+
+      <!-- Concluído -->
+      <section id="screen-done" class="screen" hidden aria-labelledby="done-title">
+        <h1 id="done-title" data-i18n="done.title"></h1>
+        <p id="done-total" class="muted"></p>
+        <ul id="done-files" class="files"></ul>
+        <div class="actions">
+          <button type="button" id="done-reveal" data-i18n="done.reveal"></button>
+          <button type="button" id="done-another" class="primary" data-i18n="done.another"></button>
+        </div>
+      </section>
+
+      <!-- Erro -->
+      <section id="screen-error" class="screen" hidden aria-labelledby="error-title">
+        <h1 id="error-title" data-i18n="error.title"></h1>
+        <p id="error-message" role="alert"></p>
+        <details id="error-details-box">
+          <summary data-i18n="error.details"></summary>
+          <pre id="error-details" class="mono"></pre>
+        </details>
+        <div class="actions wrap">
+          <button type="button" id="error-back" data-i18n="common.back"></button>
+          <button type="button" id="error-copy" data-i18n="error.copy"></button>
+          <button type="button" id="error-extra" hidden></button>
+          <button type="button" id="error-retry" class="primary" data-i18n="error.retry"></button>
+        </div>
+      </section>
+
+      <!-- Configurações -->
+      <section id="screen-settings" class="screen" hidden aria-labelledby="settings-title">
+        <header class="bar">
+          <h1 id="settings-title" data-i18n="settings.title"></h1>
+        </header>
+        <form id="settings-form" novalidate>
+          <div class="field">
+            <span class="label" data-i18n="settings.folder"></span>
+            <div class="row">
+              <span id="settings-folder" class="mono ellipsis"></span>
+              <button type="button" id="settings-folder-change" class="link-button" data-i18n="main.folder.change"></button>
+            </div>
+          </div>
+          <div class="field">
+            <span class="label" data-i18n="settings.apkeep"></span>
+            <div class="row">
+              <span id="settings-apkeep" class="mono ellipsis"></span>
+              <button type="button" id="settings-apkeep-pick" class="link-button" data-i18n="settings.apkeep.pick"></button>
+              <button type="button" id="settings-apkeep-reset" class="link-button" data-i18n="settings.apkeep.reset"></button>
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="settings-device" data-i18n="settings.device"></label>
+              <input id="settings-device" type="text" spellcheck="false" autocomplete="off" />
+              <small class="muted" data-i18n="settings.device.hint"></small>
+            </div>
+            <div class="field">
+              <label for="settings-locale" data-i18n="settings.locale"></label>
+              <input id="settings-locale" type="text" spellcheck="false" autocomplete="off" />
+              <small class="muted" data-i18n="settings.locale.hint"></small>
+            </div>
+          </div>
+          <div class="field">
+            <label for="settings-language" data-i18n="settings.language"></label>
+            <select id="settings-language">
+              <option value="" data-i18n="settings.language.system"></option>
+              <option value="pt">Português</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+          <label class="check">
+            <input id="settings-updates" type="checkbox" />
+            <span data-i18n="settings.updates"></span>
+          </label>
+          <div class="field">
+            <span class="label" data-i18n="settings.account"></span>
+            <div class="row">
+              <span id="settings-account"></span>
+              <button type="button" id="settings-logout" class="danger-link" data-i18n="settings.logout"></button>
+            </div>
+            <div id="logged-out" class="notice" hidden>
+              <p data-i18n="settings.logged_out"></p>
+              <button type="button" id="settings-devices" class="link-button" data-i18n="settings.devices"></button>
+            </div>
+          </div>
+          <p id="settings-feedback" class="feedback" aria-live="polite"></p>
+          <p class="muted small" data-i18n="settings.about"></p>
+          <p id="settings-version" class="muted small"></p>
+          <div class="actions">
+            <button type="button" id="settings-back" data-i18n="common.back"></button>
+            <button type="submit" class="primary" data-i18n="common.save"></button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>

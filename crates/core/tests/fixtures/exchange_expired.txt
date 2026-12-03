@@ -1,0 +1,2 @@
+Error: BadAuthentication
+Could not exchange the OAuth token for an AAS token.
