@@ -68,7 +68,7 @@ impl Drop for FlagGuard<'_> {
         self.0.store(false, Ordering::SeqCst);
     }
 }
-fn take_flag(flag: &AtomicBool, busy_code: &str) -> CmdResult<FlagGuard<'_>> {
+fn take_flag<'a>(flag: &'a AtomicBool, busy_code: &str) -> CmdResult<FlagGuard<'a>> {
     if flag.swap(true, Ordering::SeqCst) {
         return Err(CmdError::new(busy_code, ""));
     }
