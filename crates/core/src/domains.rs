@@ -1,6 +1,6 @@
-//! Domínios em que a janela de login pode navegar.
+//! Domains the sign-in window may navigate to.
 
-/// Sufixos de host permitidos (o host precisa ser igual ao sufixo ou terminar em `.sufixo`).
+/// Allowed host suffixes (the host must equal the suffix or end in `.suffix`).
 const ALLOWED_SUFFIXES: &[&str] = &[
     "google.com",
     "gstatic.com",
@@ -9,14 +9,14 @@ const ALLOWED_SUFFIXES: &[&str] = &[
     "google-analytics.com",
     "googletagmanager.com",
     "recaptcha.net",
-    // o Google redireciona por accounts.youtube.com para propagar a sessão
+    // Google redirects through accounts.youtube.com to propagate the session
     "accounts.youtube.com",
 ];
 
-/// Domínios regionais (`google.com.br`, `google.de`, `google.co.uk`...).
+/// Regional domains (`google.com.br`, `google.de`, `google.co.uk`...).
 fn is_regional_google(host: &str) -> bool {
     let labels: Vec<&str> = host.split('.').collect();
-    // procura um rótulo "google" seguido apenas de TLD/ccTLD (1 ou 2 rótulos curtos)
+    // look for a "google" label followed only by a TLD/ccTLD (1 or 2 short labels)
     if let Some(pos) = labels.iter().position(|l| *l == "google") {
         let tail = &labels[pos + 1..];
         return match tail {
@@ -28,7 +28,7 @@ fn is_regional_google(host: &str) -> bool {
     false
 }
 
-/// `true` se a URL (esquema + host) pode ser aberta na janela de login.
+/// `true` if the URL (scheme + host) may be opened in the sign-in window.
 pub fn is_allowed_login_url(url: &str) -> bool {
     if url == "about:blank" {
         return true;
@@ -57,8 +57,8 @@ pub fn is_allowed_host(host: &str) -> bool {
         || is_regional_google(host)
 }
 
-/// Páginas em que o Google recusa o login no navegador embutido
-/// ("Este navegador ou app pode não ser seguro"). Conferir no protótipo.
+/// Pages where Google refuses sign-in in an embedded browser
+/// ("This browser or app may not be secure"). Confirm in the prototype.
 pub fn is_blocked_page(url: &str) -> bool {
     let u = url.to_ascii_lowercase();
     u.starts_with("https://accounts.google.com/")

@@ -5,11 +5,11 @@ use crate::settings::Settings;
 
 pub struct AppState {
     pub settings: Mutex<Settings>,
-    /// Sinal de cancelamento do download em andamento (RF-10).
+    /// Cancellation signal for the download in progress (RF-10).
     pub cancel_download: Arc<AtomicBool>,
-    /// Impede dois downloads simultâneos (MVP: um por vez).
+    /// Prevents two simultaneous downloads (MVP: one at a time).
     pub downloading: AtomicBool,
-    /// Impede dois logins simultâneos.
+    /// Prevents two simultaneous sign-ins.
     pub logging_in: AtomicBool,
 }
 

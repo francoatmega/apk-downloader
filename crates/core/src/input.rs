@@ -1,23 +1,23 @@
-//! Entrada do usuário: URL da Play Store ou package id (RF-01, RF-02).
+//! User input: Play Store URL or package id (RF-01, RF-02).
 //!
-//! Toda validação acontece aqui, antes de qualquer chamada de rede ou processo.
+//! All validation happens here, before any network call or process.
 
 use std::fmt;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum InputError {
-    /// Campo vazio.
+    /// Empty field.
     Empty,
-    /// Parece uma URL, mas não é de `play.google.com/store/apps/details`.
+    /// Looks like a URL, but not from `play.google.com/store/apps/details`.
     NotPlayStoreUrl,
-    /// URL da Play Store sem o parâmetro `id`.
+    /// Play Store URL without the `id` parameter.
     MissingId,
-    /// O package id não segue o formato `segmento.segmento[...]`.
+    /// The package id does not follow the `segment.segment[...]` format.
     InvalidPackageId,
 }
 
 impl InputError {
-    /// Código estável usado pela interface para escolher a mensagem traduzida.
+    /// Stable code the UI uses to pick the translated message.
     pub fn code(&self) -> &'static str {
         match self {
             InputError::Empty => "empty",
@@ -36,10 +36,10 @@ impl fmt::Display for InputError {
 
 impl std::error::Error for InputError {}
 
-/// Tamanho máximo aceito para um package id (o Android limita a 255).
+/// Maximum accepted length for a package id (Android caps it at 255).
 const MAX_PACKAGE_LEN: usize = 255;
 
-/// Segmentos de letras, dígitos e `_`, separados por ponto, com pelo menos dois segmentos.
+/// Segments of letters, digits and `_`, separated by dots, with at least two segments.
 pub fn is_valid_package_id(s: &str) -> bool {
     if s.is_empty() || s.len() > MAX_PACKAGE_LEN {
         return false;
@@ -54,8 +54,8 @@ pub fn is_valid_package_id(s: &str) -> bool {
     segments >= 2
 }
 
-/// Aceita uma URL `play.google.com/store/apps/details?id=...` (com ou sem esquema)
-/// ou um package id puro e devolve o package id.
+/// Accepts a `play.google.com/store/apps/details?id=...` URL (with or without a scheme)
+/// or a bare package id, and returns the package id.
 pub fn parse_input(raw: &str) -> Result<String, InputError> {
     let s = raw.trim();
     if s.is_empty() {
@@ -89,7 +89,7 @@ fn parse_play_url(s: &str) -> Result<String, InputError> {
         s
     };
 
-    // host = até a primeira '/', '?' ou '#'
+    // host = up to the first '/', '?' or '#'
     let host_end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
     let host = rest[..host_end].to_ascii_lowercase();
     let host = host.strip_suffix(":443").unwrap_or(&host);
@@ -98,7 +98,7 @@ fn parse_play_url(s: &str) -> Result<String, InputError> {
     }
 
     let after_host = &rest[host_end..];
-    // descarta o fragmento
+    // drop the fragment
     let after_host = after_host.split('#').next().unwrap_or("");
     let (path, query) = match after_host.find('?') {
         Some(i) => (&after_host[..i], &after_host[i + 1..]),

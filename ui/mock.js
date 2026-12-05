@@ -1,6 +1,6 @@
-// Backend simulado, carregado só quando a interface é aberta fora do Tauri
-// (ex.: `npx serve ui`). Permite revisar telas e textos sem compilar o app.
-// Força um cenário com ?scenario=setup | login_blocked | not_found | auth_invalid na URL.
+// Mocked backend, loaded only when the UI is opened outside Tauri
+// (e.g. `npx serve ui`). Lets you review screens and strings without building the app.
+// Force a scenario with ?scenario=setup | login_blocked | not_found | auth_invalid in the URL.
 
 export function mockTauri() {
   const scenario = new URLSearchParams(location.search).get("scenario") ?? "";

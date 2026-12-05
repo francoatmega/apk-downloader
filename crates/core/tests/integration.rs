@@ -1,8 +1,8 @@
-//! Testes de integração com um apkeep falso: cobrem sucesso e cada erro da tabela
-//! de "Tratamento de erros" sem tocar no Google.
+//! Integration tests with a fake apkeep: cover success and every error in the
+//! "Error handling" table without touching Google.
 //!
-//! As variáveis de ambiente valem para o processo inteiro, então os testes rodam em série
-//! através de um mutex.
+//! Environment variables apply to the whole process, so the tests run serially
+//! behind a mutex.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -104,7 +104,7 @@ fn download_single_apk() {
     assert_eq!(res.files.len(), 1);
     assert_eq!(res.files[0].path, d.join("com.example.app.apk"));
     assert_eq!(res.total_bytes, 4096);
-    // sem pasta de trabalho sobrando e .ini apagado
+    // no leftover working folder and the .ini is deleted
     assert_eq!(entries(&d), vec!["com.example.app.apk", "ini", "record.txt"]);
     assert!(entries(&d.join("ini")).is_empty());
 
@@ -112,7 +112,7 @@ fn download_single_apk() {
     assert!(recorded.contains("-d google-play"));
     assert!(recorded.contains("--accept-tos"));
     assert!(recorded.contains("-o split_apk=true"));
-    // token nunca vai como argumento
+    // the token never goes as an argument
     let args_line = recorded.lines().next().unwrap();
     assert!(!args_line.contains("aas_et/"));
     assert!(recorded.contains("aas_token = aas_et/"));
@@ -123,7 +123,7 @@ fn download_single_apk() {
 fn download_split_and_name_clash() {
     let d = tmpdir("split");
     fs::create_dir_all(d.join("ini")).unwrap();
-    fs::create_dir_all(d.join("com.example.app")).unwrap(); // download anterior
+    fs::create_dir_all(d.join("com.example.app")).unwrap(); // previous download
     let mut req = request(&d);
     req.device = Some("px_9a".into());
     req.locale = Some("pt_BR".into());
@@ -162,11 +162,7 @@ fn download_errors_are_classified_and_cleaned() {
         })
         .unwrap_err();
         assert_eq!(e.kind, want, "{scenario}: {}", e.detail);
-        assert_eq!(
-            entries(&d),
-            vec!["ini"],
-            "{scenario}: arquivos parciais ficaram para trás"
-        );
+        assert_eq!(entries(&d), vec!["ini"], "{scenario}: partial files were left behind");
         assert!(entries(&d.join("ini")).is_empty());
         fs::remove_dir_all(&d).unwrap();
     }

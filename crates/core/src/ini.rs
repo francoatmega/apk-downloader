@@ -1,8 +1,8 @@
-//! Arquivo `.ini` temporário com as credenciais do download.
+//! Temporary `.ini` file holding the download credentials.
 //!
-//! Passar o token AAS como argumento o exporia na lista de processos; por isso ele vai
-//! num arquivo criado com permissão só para o usuário e apagado no `Drop`
-//! (sucesso, erro, cancelamento ou pânico).
+//! Passing the AAS token as an argument would expose it in the process list, so it goes
+//! into a file created readable only by the user and deleted on `Drop`
+//! (success, error, cancellation or panic).
 
 use std::fs::{self, OpenOptions};
 use std::io::{self, Write};
@@ -26,7 +26,7 @@ fn unique_name(prefix: &str, ext: &str) -> String {
 }
 
 impl TempIni {
-    /// Cria o arquivo em `dir` (ou no diretório temporário do sistema).
+    /// Creates the file in `dir` (or in the system temp directory).
     pub fn create(dir: Option<&Path>, email: &str, aas_token: &str) -> io::Result<Self> {
         if email.contains(['\n', '\r']) || aas_token.contains(['\n', '\r']) {
             return Err(io::Error::new(io::ErrorKind::InvalidInput, "newline in credential"));
@@ -41,7 +41,7 @@ impl TempIni {
             use std::os::unix::fs::OpenOptionsExt;
             opts.mode(0o600);
         }
-        // No Windows, %TEMP% fica no perfil do usuário e herda uma ACL só dele.
+        // On Windows, %TEMP% lives in the user profile and inherits a user-only ACL.
         let mut f = opts.open(&path)?;
         let ini = TempIni { path };
         write!(f, "[google]\nemail = {email}\naas_token = {aas_token}\n")?;

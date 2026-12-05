@@ -1,6 +1,6 @@
-//! Mascaramento de tokens: nada que se pareça com um token sai para log, tela ou área de transferência.
+//! Token masking: nothing that looks like a token reaches a log, the screen or the clipboard.
 
-/// Prefixos de tokens do Google que precisam ser escondidos.
+/// Google token prefixes that must be hidden.
 const TOKEN_PREFIXES: &[&str] = &["aas_et/", "oauth2_4/", "oauth2_1/", "ya29.", "1//"];
 
 const MASK: &str = "***";
@@ -9,8 +9,8 @@ fn is_token_char(c: char) -> bool {
     c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.' | '~' | '+' | '/' | '=' | '%')
 }
 
-/// Substitui o corpo de qualquer token conhecido por `***`, mantendo o prefixo
-/// (útil para diagnóstico sem revelar o segredo).
+/// Replaces the body of any known token with `***`, keeping the prefix
+/// (useful for diagnostics without revealing the secret).
 pub fn mask_secrets(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut i = 0;
@@ -18,7 +18,7 @@ pub fn mask_secrets(text: &str) -> String {
     'outer: while i < bytes.len() {
         for p in TOKEN_PREFIXES {
             if text[i..].starts_with(p) {
-                // "1//" só é token se vier de um refresh token longo; exige corpo com 20+ chars
+                // "1//" is only a token if it is a long refresh token; require a body of 20+ chars
                 let body_start = i + p.len();
                 let body_len = text[body_start..]
                     .char_indices()
@@ -41,8 +41,8 @@ pub fn mask_secrets(text: &str) -> String {
     out
 }
 
-/// Mascara também valores literais conhecidos (o token real em uso), caso apareçam
-/// sem prefixo reconhecível.
+/// Also masks known literal values (the real token in use), in case they show up
+/// without a recognizable prefix.
 pub fn mask_with(text: &str, secrets: &[&str]) -> String {
     let mut s = mask_secrets(text);
     for secret in secrets.iter().filter(|s| s.len() >= 8) {

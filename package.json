@@ -2,7 +2,7 @@
   "name": "apk-downloader",
   "private": true,
   "version": "0.1.0",
-  "description": "Baixe o APK original de um app gratuito da Play Store sem terminal.",
+  "description": "Download the original APK of a free Play Store app without a terminal.",
   "license": "MIT",
   "scripts": {
     "tauri": "tauri",

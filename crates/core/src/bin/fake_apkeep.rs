@@ -1,11 +1,11 @@
-//! apkeep falso para testes de integração. Devolve saídas gravadas em
-//! `tests/fixtures/` conforme a variável `FAKE_APKEEP_SCENARIO`.
+//! Fake apkeep for integration tests. Returns outputs recorded in
+//! `tests/fixtures/` according to the `FAKE_APKEEP_SCENARIO` variable.
 //!
-//! Cenários de download: `ok_single`, `ok_split`, `slow`, `exit0_error`, ou o nome de
-//! qualquer fixture de erro (`auth_invalid`, `app_not_found`, `unavailable`, `paid`,
-//! `network`, `rate_limited`, `unknown`), que é impresso no stderr com código 1.
-//! Cenários de troca: `exchange_ok` (padrão) ou `exchange_expired`.
-//! `FAKE_APKEEP_RECORD=<arquivo>` grava os argumentos e o conteúdo do `.ini` recebido.
+//! Download scenarios: `ok_single`, `ok_split`, `slow`, `exit0_error`, or the name of
+//! any error fixture (`auth_invalid`, `app_not_found`, `unavailable`, `paid`,
+//! `network`, `rate_limited`, `unknown`), which is printed to stderr with exit code 1.
+//! Exchange scenarios: `exchange_ok` (default) or `exchange_expired`.
+//! `FAKE_APKEEP_RECORD=<file>` records the arguments and the contents of the received `.ini`.
 
 use std::env;
 use std::fs;
@@ -111,7 +111,7 @@ fn main() {
         }
         other => match error_fixture(other) {
             Some(text) => {
-                // simula arquivo parcial antes de falhar
+                // simulate a partial file before failing
                 fs::write(out_dir.join(format!("{pkg}.apk.part")), b"partial").unwrap();
                 eprint!("{text}");
                 exit(1);

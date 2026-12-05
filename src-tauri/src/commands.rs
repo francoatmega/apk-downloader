@@ -1,5 +1,5 @@
-//! Comandos chamados pela interface. Toda regra de negócio fica em `apkdl-core`;
-//! aqui só há orquestração.
+//! Commands called by the UI. All business rules live in `apkdl-core`;
+//! this file only orchestrates.
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -18,12 +18,12 @@ use crate::settings::{self, Settings};
 use crate::state::AppState;
 use crate::vault::{self, Session};
 
-// ---------- erros ----------
+// ---------- errors ----------
 
 #[derive(Debug, Serialize)]
 pub struct CmdError {
     pub code: String,
-    /// Detalhe técnico, sempre mascarado.
+    /// Technical detail, always masked.
     pub detail: String,
 }
 
@@ -61,7 +61,7 @@ fn internal(e: impl std::fmt::Display) -> CmdError {
     CmdError::new("internal", e.to_string())
 }
 
-/// Garante que um sinalizador volte a `false` mesmo se o comando falhar.
+/// Ensures a flag goes back to `false` even if the command fails.
 struct FlagGuard<'a>(&'a AtomicBool);
 impl Drop for FlagGuard<'_> {
     fn drop(&mut self) {
@@ -160,14 +160,14 @@ pub async fn pick_apkeep(app: AppHandle, state: State<'_, AppState>) -> CmdResul
     Ok(status)
 }
 
-// ---------- entrada (RF-01, RF-02) ----------
+// ---------- input (RF-01, RF-02) ----------
 
 #[tauri::command]
 pub fn parse_input(text: String) -> CmdResult<String> {
     GOOGLE_PLAY.parse_input(&text).map_err(|e| CmdError::new(e.code(), ""))
 }
 
-// ---------- estado e configurações ----------
+// ---------- state and settings ----------
 
 #[derive(Serialize)]
 pub struct UiState {
@@ -222,7 +222,7 @@ pub struct SettingsPatch {
     locale: Option<String>,
     language: Option<String>,
     check_updates: Option<bool>,
-    /// `true` volta a procurar o apkeep só no PATH.
+    /// `true` goes back to looking for apkeep on the PATH only.
     #[serde(default)]
     reset_apkeep_path: bool,
 }
@@ -251,7 +251,7 @@ pub fn save_settings(app: AppHandle, state: State<'_, AppState>, patch: Settings
     Ok(s.clone())
 }
 
-// ---------- login (RF-04 a RF-07) ----------
+// ---------- login (RF-04 to RF-07) ----------
 
 async fn exchange_and_store(info: ApkeepInfo, email: String, oauth: String) -> CmdResult<String> {
     let em = email.clone();
@@ -281,8 +281,8 @@ fn check_email(email: &str) -> CmdResult<String> {
     }
 }
 
-/// Abre a janela de login, captura o token, troca pelo AAS e guarda no cofre.
-/// Devolve o e-mail da conta.
+/// Opens the sign-in window, captures the token, exchanges it for the AAS token and stores it in the vault.
+/// Returns the account e-mail.
 #[tauri::command]
 pub async fn login(
     app: AppHandle,
@@ -294,7 +294,7 @@ pub async fn login(
     let _busy = take_flag(&state.logging_in, "login_busy")?;
     let info = require_apkeep(&state).await?;
     let oauth = login::capture_oauth_token(&app, &window_title).await?;
-    // Captura feita: a troca vem imediatamente (o oauth_token vale poucos minutos).
+    // Captured: exchange right away (the oauth_token is valid for only a few minutes).
     exchange_and_store(info, email, oauth).await
 }
 
@@ -303,13 +303,13 @@ pub fn cancel_login(app: AppHandle) {
     login::close_login_window(&app);
 }
 
-/// Plano B: abre a página de login no navegador padrão.
+/// Plan B: opens the sign-in page in the default browser.
 #[tauri::command]
 pub fn open_manual_login(app: AppHandle) -> CmdResult<()> {
     app.opener().open_url(EMBEDDED_SETUP, None::<&str>).map_err(internal)
 }
 
-/// Plano B: o usuário cola o cookie; a troca continua automática.
+/// Plan B: the user pastes the cookie; the exchange stays automatic.
 #[tauri::command]
 pub async fn manual_login(state: State<'_, AppState>, email: String, cookie: String) -> CmdResult<String> {
     let email = check_email(&email)?;
@@ -319,7 +319,7 @@ pub async fn manual_login(state: State<'_, AppState>, email: String, cookie: Str
     exchange_and_store(info, email, oauth).await
 }
 
-/// RF-12: apaga o token do cofre e limpa os cookies da janela de login.
+/// RF-12: deletes the token from the vault and clears the sign-in window cookies.
 #[tauri::command]
 pub async fn logout(app: AppHandle) -> CmdResult<&'static str> {
     login::close_login_window(&app);
@@ -328,7 +328,7 @@ pub async fn logout(app: AppHandle) -> CmdResult<&'static str> {
     Ok(DEVICES_URL)
 }
 
-// ---------- download (RF-08 a RF-11, RF-13) ----------
+// ---------- download (RF-08 to RF-11, RF-13) ----------
 
 #[derive(Serialize)]
 pub struct FileOut {
@@ -342,7 +342,7 @@ pub struct DownloadOut {
     package_id: String,
     files: Vec<FileOut>,
     total_bytes: u64,
-    /// Item a destacar em "Mostrar na pasta".
+    /// Item to highlight in "Show in folder".
     reveal: Option<String>,
 }
 
@@ -412,7 +412,7 @@ pub async fn download(app: AppHandle, state: State<'_, AppState>, input: String)
                 .collect(),
         }),
         Err(e) => {
-            // RF-13: token AAS recusado → apaga a sessão; a interface conduz a novo login.
+            // RF-13: AAS token rejected → delete the session; the UI leads to a new sign-in.
             if e.kind == ErrorKind::AuthInvalid {
                 let _ = GOOGLE_PLAY.logout();
             }
@@ -435,8 +435,8 @@ pub fn reveal(app: AppHandle, path: String) -> CmdResult<()> {
     app.opener().reveal_item_in_dir(p).map_err(internal)
 }
 
-/// Abre no navegador apenas links conhecidos (instalação do apkeep, dispositivos da
-/// conta Google, página de releases).
+/// Opens only known links in the browser (apkeep installation, Google account
+/// devices, releases page).
 #[tauri::command]
 pub fn open_link(app: AppHandle, url: String) -> CmdResult<()> {
     let allowed = url == INSTALL_URL

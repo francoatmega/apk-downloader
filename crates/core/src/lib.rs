@@ -1,10 +1,10 @@
-//! Núcleo do app: tudo que não depende da interface nem do Tauri.
+//! App core: everything that depends on neither the UI nor Tauri.
 //!
-//! - [`input`]: extração e validação do package id (RF-01, RF-02).
-//! - [`apkeep`]: detecção, troca do token e download (RF-03, RF-06, RF-08, RF-10).
-//! - [`errors`]: classificação das mensagens do apkeep (Tratamento de erros, RF-13).
-//! - [`mask`]: mascaramento de tokens antes de qualquer exibição.
-//! - [`domains`]: domínios permitidos na janela de login.
+//! - [`input`]: package id extraction and validation (RF-01, RF-02).
+//! - [`apkeep`]: detection, token exchange and download (RF-03, RF-06, RF-08, RF-10).
+//! - [`errors`]: classification of apkeep messages (Error handling, RF-13).
+//! - [`mask`]: token masking before anything is displayed.
+//! - [`domains`]: domains allowed in the sign-in window.
 
 pub mod apkeep;
 pub mod domains;

@@ -1,4 +1,4 @@
-//! Configurações locais. Nunca contêm credenciais (essas ficam no cofre do sistema).
+//! Local settings. They never contain credentials (those live in the system vault).
 
 use std::fs;
 use std::path::PathBuf;
@@ -9,17 +9,17 @@ use tauri::{AppHandle, Manager};
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
-    /// Última pasta de destino usada (RF-09).
+    /// Last destination folder used (RF-09).
     pub download_dir: Option<PathBuf>,
-    /// Caminho do apkeep quando não está no PATH (RF-03).
+    /// apkeep path when it is not on the PATH (RF-03).
     pub apkeep_path: Option<PathBuf>,
-    /// RF-14: perfil de dispositivo passado ao apkeep.
+    /// RF-14: device profile passed to apkeep.
     pub device: Option<String>,
-    /// RF-14: localidade passada ao apkeep.
+    /// RF-14: locale passed to apkeep.
     pub locale: Option<String>,
-    /// Idioma da interface (`pt` / `en`); vazio segue o sistema.
+    /// UI language (`pt` / `en`); empty follows the system.
     pub language: Option<String>,
-    /// Checagem opcional de nova versão no GitHub.
+    /// Optional new-version check on GitHub.
     pub check_updates: Option<bool>,
 }
 
@@ -40,7 +40,7 @@ pub fn save(app: &AppHandle, s: &Settings) -> Result<(), String> {
         fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     }
     let json = serde_json::to_string_pretty(s).map_err(|e| e.to_string())?;
-    // grava num temporário e renomeia, para não corromper o arquivo se o app fechar no meio
+    // write to a temp file and rename, so the file isn't corrupted if the app closes midway
     let tmp = p.with_extension("json.tmp");
     fs::write(&tmp, json).map_err(|e| e.to_string())?;
     fs::rename(&tmp, &p).map_err(|e| e.to_string())

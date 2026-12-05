@@ -1,4 +1,4 @@
-//! Integração com o apkeep como executável externo.
+//! Integration with apkeep as an external executable.
 
 use std::fs;
 use std::io;
@@ -12,11 +12,11 @@ use crate::input::is_valid_package_id;
 use crate::mask::mask_with;
 use crate::process::{self, Outcome};
 
-/// Primeira versão que aceita `--oauth-token` e `--accept-tos`.
-/// Confirmar no protótipo; a constante é o único lugar a mudar.
+/// First version that accepts `--oauth-token` and `--accept-tos`.
+/// Confirm in the prototype; this constant is the only place to change.
 pub const MIN_VERSION: (u32, u32, u32) = (0, 17, 0);
 
-/// Página de instalação mostrada na tela de configuração inicial.
+/// Installation page shown on the initial setup screen.
 pub const INSTALL_URL: &str = "https://github.com/EFForg/apkeep#installation";
 
 const EXCHANGE_TIMEOUT: Duration = Duration::from_secs(90);
@@ -57,8 +57,8 @@ impl DetectError {
     }
 }
 
-/// Locais comuns fora do PATH. Apps gráficos no macOS não herdam o PATH do shell,
-/// então `~/.cargo/bin` e o Homebrew precisam ser procurados explicitamente.
+/// Common locations outside the PATH. GUI apps on macOS don't inherit the shell PATH,
+/// so `~/.cargo/bin` and Homebrew have to be searched explicitly.
 fn fallback_dirs() -> Vec<PathBuf> {
     let mut v = Vec::new();
     let home = std::env::var_os("HOME")
@@ -98,7 +98,7 @@ fn is_executable_file(p: &Path) -> bool {
     }
 }
 
-/// Procura o apkeep: caminho configurado primeiro, depois PATH, depois locais comuns.
+/// Looks for apkeep: configured path first, then PATH, then common locations.
 pub fn find(configured: Option<&Path>) -> Option<PathBuf> {
     if let Some(p) = configured {
         if is_executable_file(p) {
@@ -112,7 +112,7 @@ pub fn find(configured: Option<&Path>) -> Option<PathBuf> {
         .find(|p| is_executable_file(p))
 }
 
-/// Extrai `x.y.z` de uma saída como `apkeep 0.17.0`.
+/// Extracts `x.y.z` from output such as `apkeep 0.17.0`.
 pub fn parse_version(s: &str) -> Option<(u32, u32, u32)> {
     s.split(|c: char| c.is_whitespace() || c == 'v').find_map(|tok| {
         let tok = tok.trim_matches(|c: char| !c.is_ascii_digit() && c != '.');
@@ -133,7 +133,7 @@ pub fn parse_version(s: &str) -> Option<(u32, u32, u32)> {
     })
 }
 
-/// RF-03: encontra o apkeep e confere a versão mínima.
+/// RF-03: finds apkeep and checks the minimum version.
 pub fn detect(configured: Option<&Path>) -> Result<ApkeepInfo, DetectError> {
     let path = find(configured).ok_or(DetectError::NotFound)?;
     let never = AtomicBool::new(false);
@@ -156,7 +156,7 @@ pub fn detect(configured: Option<&Path>) -> Result<ApkeepInfo, DetectError> {
     Ok(ApkeepInfo { path, version })
 }
 
-/// E-mail mínimo aceitável: sem espaços, com `@`, sem começar por `-` (seria lido como opção).
+/// Minimal acceptable e-mail: no spaces, contains `@`, does not start with `-` (it would be read as an option).
 pub fn is_valid_email(email: &str) -> bool {
     let e = email.trim();
     !e.is_empty()
@@ -175,8 +175,8 @@ fn token_chars(s: &str) -> &str {
     &s[..end]
 }
 
-/// Modo manual: aceita o valor do cookie colado de várias formas
-/// (`oauth2_4/...`, `oauth_token=oauth2_4/...`, linha copiada do DevTools).
+/// Manual mode: accepts the cookie value pasted in several forms
+/// (`oauth2_4/...`, `oauth_token=oauth2_4/...`, a row copied from DevTools).
 pub fn extract_oauth_token(pasted: &str) -> Option<String> {
     let i = pasted.find("oauth2_4/")?;
     let tok = token_chars(&pasted[i..]);
@@ -184,14 +184,14 @@ pub fn extract_oauth_token(pasted: &str) -> Option<String> {
     (tok.len() > "oauth2_4/".len()).then(|| tok.to_string())
 }
 
-/// Lê o token AAS (`aas_et/...`) da saída da troca.
+/// Reads the AAS token (`aas_et/...`) from the exchange output.
 pub fn extract_aas_token(output: &str) -> Option<String> {
     let i = output.find("aas_et/")?;
     let tok = token_chars(&output[i..]);
     (tok.len() > "aas_et/".len()).then(|| tok.to_string())
 }
 
-/// RF-06: troca o `oauth_token` (uso único, vale poucos minutos) pelo token AAS.
+/// RF-06: exchanges the `oauth_token` (single use, valid for a few minutes) for the AAS token.
 pub fn exchange_token(
     apkeep: &Path,
     email: &str,
@@ -227,11 +227,11 @@ pub struct DownloadRequest {
     pub email: String,
     pub aas_token: String,
     pub dest_dir: PathBuf,
-    /// RF-14: perfil de dispositivo do apkeep (ex.: `px_9a`).
+    /// RF-14: apkeep device profile (e.g. `px_9a`).
     pub device: Option<String>,
-    /// RF-14: localidade (ex.: `pt_BR`).
+    /// RF-14: locale (e.g. `pt_BR`).
     pub locale: Option<String>,
-    /// Onde criar o `.ini` temporário (padrão: diretório temporário do sistema).
+    /// Where to create the temporary `.ini` (default: the system temp directory).
     pub ini_dir: Option<PathBuf>,
 }
 
@@ -245,11 +245,11 @@ pub struct FileEntry {
 pub struct DownloadResult {
     pub files: Vec<FileEntry>,
     pub total_bytes: u64,
-    /// O que foi criado no destino: `<pkg>.apk` ou a pasta `<pkg>`.
+    /// What was created at the destination: `<pkg>.apk` or the `<pkg>` folder.
     pub top_level: Vec<PathBuf>,
 }
 
-/// Valores de `-o` não podem conter vírgula nem `=` (separadores do apkeep).
+/// `-o` values may not contain a comma or `=` (apkeep separators).
 pub fn is_valid_option_value(v: &str) -> bool {
     !v.is_empty()
         && v.len() <= 64
@@ -270,7 +270,7 @@ pub fn build_options(device: Option<&str>, locale: Option<&str>) -> Result<Strin
     Ok(opts.join(","))
 }
 
-/// Remove a pasta de trabalho se o download não terminar bem (inclusive em pânico).
+/// Removes the working folder if the download does not finish cleanly (including on panic).
 struct StagingGuard {
     path: PathBuf,
     keep: bool,
@@ -312,7 +312,7 @@ fn collect_files(p: &Path, out: &mut Vec<FileEntry>) -> io::Result<()> {
     Ok(())
 }
 
-/// `nome.apk` → `nome (2).apk`, `pasta` → `pasta (2)` até achar um nome livre.
+/// `name.apk` → `name (2).apk`, `folder` → `folder (2)` until a free name is found.
 fn free_target(dest: &Path, name: &std::ffi::OsStr, is_dir: bool) -> PathBuf {
     let first = dest.join(name);
     if !first.exists() {
@@ -333,9 +333,9 @@ fn io_err(e: io::Error) -> ApkeepError {
     ApkeepError::new(ErrorKind::Write, e.to_string())
 }
 
-/// RF-08/RF-10: baixa o app numa pasta de trabalho dentro do destino, reportando o
-/// tamanho já gravado; ao concluir, move o resultado para o destino. Em erro ou
-/// cancelamento, a pasta de trabalho (e os arquivos parciais) é removida.
+/// RF-08/RF-10: downloads the app into a working folder inside the destination, reporting
+/// the size written so far; when done, moves the result to the destination. On error or
+/// cancellation, the working folder (and any partial files) is removed.
 pub fn download<F: FnMut(u64)>(
     apkeep: &Path,
     req: &DownloadRequest,
@@ -390,7 +390,7 @@ pub fn download<F: FnMut(u64)>(
         }
     })
     .map_err(|e| ApkeepError::new(ErrorKind::Spawn, e.to_string()))?;
-    drop(ini); // apaga as credenciais assim que o processo termina
+    drop(ini); // deletes the credentials as soon as the process exits
 
     let text = match &out {
         Outcome::Cancelled => return Err(ApkeepError::new(ErrorKind::Cancelled, "")),
@@ -404,8 +404,8 @@ pub fn download<F: FnMut(u64)>(
     let produced_apks = produced.iter().any(|f| f.size > 0);
     let ok_code = matches!(out, Outcome::Finished { code: Some(0), .. });
 
-    // O apkeep às vezes termina com código 0 mesmo quando falha: só conta como
-    // sucesso se houver arquivos.
+    // apkeep sometimes exits with code 0 even when it fails: only count it as
+    // success if there are files.
     if !(ok_code && produced_apks) {
         let kind = if ok_code && text.trim().is_empty() {
             ErrorKind::Unknown
@@ -416,7 +416,7 @@ pub fn download<F: FnMut(u64)>(
     }
     on_progress(dir_size(&staging));
 
-    // Move para o destino com nomes livres.
+    // Move to the destination using free names.
     let mut top_level = Vec::new();
     let mut names: Vec<_> = fs::read_dir(&staging)
         .map_err(io_err)?
@@ -430,7 +430,7 @@ pub fn download<F: FnMut(u64)>(
         fs::rename(staging.join(&name), &target).map_err(io_err)?;
         top_level.push(target);
     }
-    drop(guard); // a pasta de trabalho, agora vazia, é removida aqui
+    drop(guard); // the working folder, now empty, is removed here
 
     let mut files = Vec::new();
     for t in &top_level {

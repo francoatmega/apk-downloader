@@ -7,7 +7,7 @@ on:
 
 jobs:
   core:
-    name: Núcleo (${{ matrix.os }})
+    name: Core (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
@@ -32,7 +32,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - name: Dependências do Linux
+      - name: Linux dependencies
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update

@@ -1,5 +1,5 @@
-// Textos da interface. Para um novo idioma, copie o bloco "en", traduza e
-// acrescente o código em SUPPORTED.
+// UI strings. For a new language, copy the "en" block, translate it, and
+// add the code to SUPPORTED.
 export const SUPPORTED = ["pt", "en"];
 
 export const STRINGS = {
@@ -243,7 +243,7 @@ export function has(key) {
   return key in STRINGS[current] || key in STRINGS.en;
 }
 
-/** Preenche todo elemento com data-i18n / data-i18n-placeholder / data-i18n-aria. */
+/** Fills every element that has data-i18n / data-i18n-placeholder / data-i18n-aria. */
 export function applyTranslations(root = document) {
   root.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
   root.querySelectorAll("[data-i18n-placeholder]").forEach((el) => (el.placeholder = t(el.dataset.i18nPlaceholder)));

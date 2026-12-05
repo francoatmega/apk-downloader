@@ -1,4 +1,4 @@
-//! Executor de processos: lista de argumentos (nunca shell), captura de saída, cancelamento.
+//! Process runner: argument list (never a shell), output capture, cancellation.
 
 use std::ffi::OsStr;
 use std::io::{self, Read};
@@ -43,7 +43,7 @@ impl Outcome {
 
 const POLL: Duration = Duration::from_millis(150);
 
-/// Monta um `Command` sem janela de console no Windows.
+/// Builds a `Command` with no console window on Windows.
 pub fn command(program: &Path) -> Command {
     #[allow(unused_mut)]
     let mut cmd = Command::new(program);
@@ -56,8 +56,8 @@ pub fn command(program: &Path) -> Command {
     cmd
 }
 
-/// Executa `program args...` e espera o fim, chamando `tick` a cada ~150 ms.
-/// Se `cancel` virar `true`, o processo é encerrado e o resultado é `Cancelled`.
+/// Runs `program args...` and waits for it to finish, calling `tick` every ~150 ms.
+/// If `cancel` becomes `true`, the process is killed and the result is `Cancelled`.
 pub fn run<I, S, F>(
     program: &Path,
     args: I,

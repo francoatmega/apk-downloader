@@ -1,8 +1,8 @@
-# Contribuindo
+# Contributing
 
-Obrigado pelo interesse. Algumas regras para manter o projeto simples e seguro.
+Thanks for your interest. A few rules to keep the project simple and safe.
 
-## Antes de abrir um PR
+## Before opening a PR
 
 ```bash
 cargo fmt --all
@@ -10,24 +10,24 @@ cargo clippy --all-targets -- -D warnings
 cargo test -p apkdl-core
 ```
 
-- Regras de negócio ficam em `crates/core` e precisam de testes. O Tauri (`src-tauri`) só orquestra.
-- Nada de shell: processos externos são iniciados com lista de argumentos.
-- Nenhum token pode chegar a log, mensagem de erro ou área de transferência sem passar por `mask_secrets`.
-- Textos novos da interface entram em `ui/i18n.js` em **português e inglês**.
+- Business rules live in `crates/core` and need tests. Tauri (`src-tauri`) only orchestrates.
+- No shell: external processes are started with an argument list.
+- No token may reach a log, error message, or the clipboard without going through `mask_secrets`.
+- New UI strings go into `ui/i18n.js` in **Portuguese and English**.
 
-## Nova saída do apkeep
+## New apkeep output
 
-Quando o apkeep mudar uma mensagem de erro:
+When apkeep changes an error message:
 
-1. Grave a saída real (com tokens removidos) em `crates/core/tests/fixtures/<caso>.txt`.
-2. Se for um caso novo, acrescente-o em `src/bin/fake_apkeep.rs` e em `tests/integration.rs`.
-3. Ajuste os padrões em `crates/core/src/errors.rs` até os testes passarem.
+1. Save the real output (with tokens removed) in `crates/core/tests/fixtures/<case>.txt`.
+2. If it is a new case, add it to `src/bin/fake_apkeep.rs` and to `tests/integration.rs`.
+3. Adjust the patterns in `crates/core/src/errors.rs` until the tests pass.
 
-## Novo provedor
+## New provider
 
-Implemente o trait `Provider` em `src-tauri/src/provider.rs`. A interface não deve conhecer detalhes da loja.
+Implement the `Provider` trait in `src-tauri/src/provider.rs`. The UI must not know store details.
 
-## Commits e releases
+## Commits and releases
 
-- Commits pequenos e com mensagem descritiva.
-- Releases são geradas pela CI a partir de tags `vX.Y.Z`.
+- Small commits with descriptive messages.
+- Releases are built by CI from `vX.Y.Z` tags.

@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "main-window",
-  "description": "Permissões da janela principal. A janela de login do Google não recebe nenhuma: ela carrega páginas remotas e não deve alcançar o IPC do app.",
+  "description": "Permissions for the main window. The Google sign-in window gets none: it loads remote pages and must not reach the app IPC.",
   "windows": ["main"],
   "permissions": ["core:default"]
 }

@@ -1,28 +1,28 @@
 import { t, setLanguage, applyTranslations, has } from "./i18n.js";
 
-// Fora do Tauri (abrindo ui/index.html num navegador) usa um backend simulado,
-// útil para mexer na interface sem compilar o app.
+// Outside Tauri (opening ui/index.html in a browser) a mocked backend is used,
+// handy for working on the UI without building the app.
 const tauri = window.__TAURI__ ?? (await import("./mock.js")).mockTauri();
 const invoke = tauri.core.invoke;
 const listen = tauri.event.listen;
 
-// Repositório consultado na checagem opcional de nova versão ("dono/repo").
-// Vazio desliga a checagem.
+// Repository queried by the optional new-version check ("owner/repo").
+// Empty turns the check off.
 const UPDATE_REPO = "";
 
 const $ = (id) => document.getElementById(id);
 
 const state = {
-  ui: null, // retorno de get_state
-  packageId: null, // entrada atual já validada
-  pending: null, // download a retomar depois do login
-  lastAction: null, // repetido por "Tentar novamente"
+  ui: null, // result of get_state
+  packageId: null, // current input, already validated
+  pending: null, // download to resume after sign-in
+  lastAction: null, // repeated by "Try again"
   lastError: null,
   lastDone: null,
-  autoRelogin: false, // reabre o login automaticamente uma única vez
+  autoRelogin: false, // reopen sign-in automatically, only once
 };
 
-// ---------- utilidades ----------
+// ---------- utilities ----------
 
 function show(name) {
   document.querySelectorAll(".screen").forEach((s) => (s.hidden = s.id !== `screen-${name}`));
@@ -52,7 +52,7 @@ function messageFor(code) {
   return has(key) ? t(key) : t("err.unknown");
 }
 
-// ---------- inicialização ----------
+// ---------- startup ----------
 
 async function refreshState() {
   state.ui = await invoke("get_state");
@@ -94,7 +94,7 @@ async function checkApkeep() {
   return false;
 }
 
-// ---------- entrada (RF-01, RF-02) ----------
+// ---------- input (RF-01, RF-02) ----------
 
 let parseSeq = 0;
 async function validateInput() {
@@ -154,7 +154,7 @@ async function handleDownloadError(e, pkg) {
     return;
   }
   if (code === "no_session" || code === "auth_invalid") {
-    // RF-13: sessão inválida → novo login e retomada automática
+    // RF-13: invalid session → new sign-in and automatic resume
     await refreshState();
     state.pending = pkg;
     openLogin(t("login.session_expired"));
@@ -188,7 +188,7 @@ function showDone(res) {
   show("done");
 }
 
-// ---------- erros ----------
+// ---------- errors ----------
 
 function showError(e) {
   const code = errorCode(e);
@@ -217,12 +217,12 @@ function showError(e) {
     extra.hidden = false;
     extra.onclick = openSettings;
   }
-  // Repetir não faz sentido quando o app não existe ou é pago.
+  // Retrying makes no sense when the app doesn't exist or is paid.
   $("error-retry").hidden = !state.lastAction || code === "app_not_found" || code === "paid";
   show("error");
 }
 
-// ---------- login (RF-04 a RF-07) ----------
+// ---------- login (RF-04 to RF-07) ----------
 
 function openLogin(notice) {
   const n = $("login-notice");
@@ -267,7 +267,7 @@ async function doLogin() {
   } catch (e) {
     const code = errorCode(e);
     if (code === "oauth_expired" && !state.autoRelogin) {
-      // Tabela de erros: reabre o login automaticamente, uma vez.
+      // Error table: reopen sign-in automatically, once.
       state.autoRelogin = true;
       return doLoginAgain();
     }
@@ -354,7 +354,7 @@ async function doManualLogin() {
   }
 }
 
-// ---------- configurações ----------
+// ---------- settings ----------
 
 async function openSettings() {
   await refreshState();
@@ -397,7 +397,7 @@ async function saveSettings() {
   }
 }
 
-// ---------- nova versão (opcional) ----------
+// ---------- new version (optional) ----------
 
 function newer(a, b) {
   const pa = a.replace(/^v/, "").split(".").map(Number);
@@ -423,11 +423,11 @@ async function checkForUpdate() {
       $("update-banner").hidden = false;
     }
   } catch {
-    /* sem rede: ignora */
+    /* offline: ignore */
   }
 }
 
-// ---------- eventos ----------
+// ---------- events ----------
 
 function wireEvents() {
   // setup
@@ -438,7 +438,7 @@ function wireEvents() {
     if (st.ok) await checkApkeep();
   };
 
-  // principal
+  // main
   $("app-input").addEventListener("input", validateInput);
   $("app-input").addEventListener("paste", () => setTimeout(validateInput, 0));
   $("download-form").addEventListener("submit", async (ev) => {
@@ -472,7 +472,7 @@ function wireEvents() {
   });
   $("manual-back").onclick = () => openLogin();
 
-  // progresso (RF-10)
+  // progress (RF-10)
   listen("download-progress", (ev) => {
     const bytes = ev.payload?.bytes ?? 0;
     const txt = t("progress.bytes", { size: formatBytes(bytes) });
@@ -484,7 +484,7 @@ function wireEvents() {
     invoke("cancel_download");
   };
 
-  // concluído (RF-11)
+  // done (RF-11)
   $("done-reveal").onclick = () => {
     const target = state.lastDone?.reveal ?? state.lastDone?.files?.[0]?.path;
     if (target) invoke("reveal", { path: target });
@@ -495,21 +495,21 @@ function wireEvents() {
     show("main");
   };
 
-  // erro
+  // error
   $("error-back").onclick = () => show("main");
   $("error-retry").onclick = () => state.lastAction?.();
   $("error-copy").onclick = async () => {
     const e = state.lastError;
-    const text = `${errorCode(e)}\n${errorDetail(e)}`; // já mascarado pelo backend
+    const text = `${errorCode(e)}\n${errorDetail(e)}`; // already masked by the backend
     try {
       await navigator.clipboard.writeText(text);
       $("error-copy").textContent = t("error.copied");
     } catch {
-      /* área de transferência indisponível */
+      /* clipboard unavailable */
     }
   };
 
-  // configurações
+  // settings
   $("settings-form").addEventListener("submit", (ev) => {
     ev.preventDefault();
     saveSettings();
@@ -554,7 +554,7 @@ function wireEvents() {
   };
   $("settings-devices").onclick = (ev) => invoke("open_link", { url: ev.currentTarget.dataset.url });
 
-  // Esc volta para a tela principal onde fizer sentido
+  // Esc returns to the main screen where it makes sense
   document.addEventListener("keydown", (ev) => {
     if (ev.key !== "Escape") return;
     const visible = document.querySelector(".screen:not([hidden])")?.id;

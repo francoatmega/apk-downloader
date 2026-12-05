@@ -1,5 +1,5 @@
-//! Contrato de provedor. A interface e o núcleo não conhecem detalhes do Google;
-//! a App Store (ipatool) entra depois como um segundo provedor.
+//! Provider contract. The UI and the core know nothing about Google specifics;
+//! the App Store (ipatool) comes later as a second provider.
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
@@ -15,7 +15,7 @@ pub enum AuthStatus {
     Active { email: String },
 }
 
-/// Opções que vêm das configurações (RF-14).
+/// Options that come from the settings (RF-14).
 pub struct DownloadOptions<'a> {
     pub tool: &'a Path,
     pub device: Option<&'a str>,
@@ -35,8 +35,8 @@ pub trait Provider: Send + Sync {
         cancel: &AtomicBool,
         on_progress: &mut dyn FnMut(u64),
     ) -> Result<DownloadResult, ApkeepError>;
-    // login(): específico de cada provedor e dependente da interface (janela embutida
-    // no Google, Apple ID + 2FA na App Store); implementado em `login.rs`.
+    // login(): provider-specific and UI-dependent (embedded window for
+    // Google, Apple ID + 2FA for the App Store); implemented in `login.rs`.
 }
 
 pub struct GooglePlay;

@@ -1,5 +1,5 @@
-//! Cofre de credenciais do sistema: Keychain (macOS), Credential Manager (Windows),
-//! Secret Service (Linux). Uma entrada por provedor.
+//! System credential vault: Keychain (macOS), Credential Manager (Windows),
+//! Secret Service (Linux). One entry per provider.
 
 use keyring::Entry;
 use serde::{Deserialize, Serialize};
@@ -12,7 +12,7 @@ pub struct Session {
     pub aas_token: String,
 }
 
-// Nunca imprimir o token por engano em logs.
+// Never print the token to logs by mistake.
 impl std::fmt::Debug for Session {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Session")

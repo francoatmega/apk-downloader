@@ -1,34 +1,34 @@
-//! Classificação das falhas do apkeep em situações conhecidas (seção "Tratamento de erros").
+//! Classifies apkeep failures into known situations ("Error handling" section).
 //!
-//! Os trechos de texto abaixo são o ponto de partida e PRECISAM ser conferidos contra
-//! saídas reais de cada versão suportada do apkeep. Ao capturar uma saída nova, grave-a em
-//! `crates/core/tests/fixtures/` e acrescente o caso em `tests/integration.rs`.
+//! The text snippets below are a starting point and MUST be checked against real
+//! output from each supported apkeep version. When you capture new output, save it in
+//! `crates/core/tests/fixtures/` and add the case to `tests/integration.rs`.
 
 use std::fmt;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ErrorKind {
-    /// `oauth_token` expirado ou já usado, na troca pelo token AAS.
+    /// `oauth_token` expired or already used, during the AAS token exchange.
     OauthExpired,
-    /// Token AAS inválido ou revogado, no download (RF-13).
+    /// AAS token invalid or revoked, during the download (RF-13).
     AuthInvalid,
-    /// O package id não existe ou foi removido da loja.
+    /// The package id does not exist or was removed from the store.
     AppNotFound,
-    /// App indisponível para o perfil de dispositivo ou região.
+    /// App unavailable for the device profile or region.
     Unavailable,
-    /// App pago.
+    /// Paid app.
     Paid,
-    /// Falha de conexão ou tempo limite.
+    /// Connection failure or timeout.
     Network,
-    /// Pasta sem permissão ou disco cheio.
+    /// Folder without permission or disk full.
     Write,
-    /// Limite de requisições do Google.
+    /// Google rate limit.
     RateLimited,
-    /// O usuário cancelou.
+    /// The user cancelled.
     Cancelled,
-    /// apkeep não pôde ser executado.
+    /// apkeep could not be run.
     Spawn,
-    /// Qualquer outra saída com erro.
+    /// Any other failing output.
     Unknown,
 }
 
@@ -50,7 +50,7 @@ impl ErrorKind {
     }
 }
 
-/// Erro devolvido à interface: categoria + detalhe técnico já mascarado.
+/// Error returned to the UI: category + technical detail, already masked.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ApkeepError {
     pub kind: ErrorKind,
@@ -74,14 +74,14 @@ impl fmt::Display for ApkeepError {
 
 impl std::error::Error for ApkeepError {}
 
-/// Em que etapa a saída foi produzida: os mesmos textos significam coisas diferentes.
+/// Which step produced the output: the same text means different things.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Stage {
     Exchange,
     Download,
 }
 
-// Ordem importa: o primeiro grupo que casar vence.
+// Order matters: the first group that matches wins.
 const RATE_LIMIT: &[&str] = &["429", "too many requests", "rate limit", "ratelimit", "quota exceeded"];
 const PAID: &[&str] = &["purchase", "paid app", "not free", "requires payment", "buy the app"];
 const UNAVAILABLE: &[&str] = &[
@@ -150,12 +150,12 @@ fn any(hay: &str, needles: &[&str]) -> bool {
     needles.iter().any(|n| hay.contains(n))
 }
 
-/// Classifica a saída (stdout + stderr) de uma execução que falhou.
+/// Classifies the output (stdout + stderr) of a failed run.
 pub fn classify(output: &str, stage: Stage) -> ErrorKind {
     let s = output.to_ascii_lowercase();
 
     if stage == Stage::Exchange {
-        // Na troca, qualquer recusa de credencial significa que o oauth_token não vale mais.
+        // During the exchange, any credential rejection means the oauth_token is no longer valid.
         if any(&s, RATE_LIMIT) {
             return ErrorKind::RateLimited;
         }

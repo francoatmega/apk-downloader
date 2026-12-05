@@ -1,27 +1,27 @@
-# Política de segurança
+# Security policy
 
-## Relatando uma falha
+## Reporting a vulnerability
 
-**Não abra uma issue pública** para falhas de segurança. Use o recurso
-[*Report a vulnerability*](../../security/advisories/new) do GitHub (aba Security do repositório).
+**Do not open a public issue** for security vulnerabilities. Use GitHub's
+[*Report a vulnerability*](../../security/advisories/new) feature (the repository's Security tab).
 
-Inclua, se possível:
+If possible, include:
 
-- versão do app e do apkeep, e o sistema operacional;
-- passos para reproduzir;
-- impacto esperado (ex.: vazamento de token, execução de comando).
+- the app and apkeep versions, and the operating system;
+- steps to reproduce;
+- expected impact (e.g. token leak, command execution).
 
-Respondemos em até 7 dias. Pedimos que a divulgação pública espere a correção ou 90 dias, o que vier primeiro.
+We reply within 7 days. We ask that public disclosure wait for the fix or 90 days, whichever comes first.
 
-## Escopo
+## Scope
 
-Interessam especialmente:
+Of particular interest:
 
-- vazamento do token AAS ou do `oauth_token` (logs, arquivos, argumentos de processo, mensagens);
-- navegação da janela de login para fora dos domínios do Google;
-- injeção de argumentos ou comandos no apkeep;
-- acesso da página do Google ao IPC do app.
+- leaking the AAS token or the `oauth_token` (logs, files, process arguments, messages);
+- the sign-in window navigating outside Google domains;
+- argument or command injection into apkeep;
+- Google's page reaching the app's IPC.
 
-## Binários oficiais
+## Official binaries
 
-O único canal oficial de download é a página de Releases deste repositório. Cada release publica `SHA256SUMS.txt`; confira a soma antes de instalar. Desconfie de cópias distribuídas em outros lugares: um app que pede login Google é um alvo óbvio para roubo de contas.
+The only official download channel is this repository's Releases page. Every release publishes `SHA256SUMS.txt`; check the sum before installing. Be wary of copies distributed elsewhere: an app that asks for a Google sign-in is an obvious target for account theft.

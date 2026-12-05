@@ -1,87 +1,121 @@
 # APK Downloader
 
-App desktop que baixa o APK original de um app **gratuito** da Play Store em três passos: colar a URL, entrar numa conta Google e salvar o arquivo. Sem terminal, sem DevTools, sem copiar tokens.
+A desktop app that downloads the original APK of a **free** Play Store app in three steps: paste the URL, sign in to a Google account, and save the file. No terminal, no DevTools, no copying tokens around.
 
-> **Aviso.** Baixar APKs por esta via viola os termos de serviço da Play Store, e o Google pode suspender a conta usada. **Use uma conta Google descartável.** O app baixa apenas apps gratuitos, direto dos servidores do Google, com a conta do próprio usuário, e não hospeda nem redistribui APKs.
+> **Warning.** Downloading APKs this way violates the Play Store terms of service, and Google may suspend the account used. **Use a throwaway Google account.** The app only downloads free apps, straight from Google's servers, using the user's own account, and it does not host or redistribute APKs.
 
-<!-- Capturas de tela: docs/screenshots/*.png -->
+<!-- Screenshots: docs/screenshots/*.png -->
 
-## Como funciona
+## Why this exists
 
-1. Você cola a URL (`https://play.google.com/store/apps/details?id=...`) ou o package id.
-2. Na primeira vez, o app abre a página de login do Google numa janela própria. Você entra normalmente; a senha é digitada só na página do Google.
-3. Ao fim do login, o app lê o cookie `oauth_token` pela API nativa do webview, troca-o pelo token AAS com o `apkeep` e guarda o token no cofre de senhas do sistema (Keychain, Credential Manager ou Secret Service).
-4. O download roda com o `apkeep` (fonte `google-play`, incluindo split APKs) para a pasta escolhida.
+This project is **not** meant to replace [apkeep](https://github.com/EFForg/apkeep). apkeep does all the real work here, and it is an excellent tool. The goal is only to **reduce friction**: getting an APK with apkeep today means installing a CLI, finding the `oauth_token` cookie in the browser's DevTools, exchanging it for an AAS token, and writing the right command line. APK Downloader wraps those steps in a small GUI so anyone can download an APK with a few clicks.
 
-Se o Google recusar o login na janela do app, o **modo manual guiado** abre a mesma página no seu navegador e pede só o valor do cookie. A troca pelo token continua automática.
+## Why use it instead of an APK mirror
 
-## Pré-requisito: apkeep
+APK mirror sites are handy, but they have real limits. The most popular ones are [APKMirror](https://www.apkmirror.com), [APKPure](https://apkpure.com), [Aptoide](https://aptoide.com), [Uptodown](https://uptodown.com), and the web "APK downloader" services such as [Evozi](https://apps.evozi.com/apk-downloader/). Common problems with them:
 
-O app usa o [apkeep](https://github.com/EFForg/apkeep) **0.17.0 ou mais novo**.
+- **Missing apps.** Mirrors host what they choose to, or what someone uploaded. Niche, regional, enterprise, beta, or newly published apps are often not there at all.
+- **Outdated versions.** A new release may take hours or days to appear, and some versions never show up.
+- **Region and device restrictions.** Apps that are geo-locked or limited to certain devices usually can't be mirrored.
+- **Trust.** You are trusting a third party to have kept the original file untouched. Reputable mirrors verify signatures, but many smaller ones don't, and repackaged APKs with malware are a known problem.
+- **Proprietary bundles.** Split APKs often come as `.xapk` or `.apkm` files that need the mirror's own installer app.
+- **Broken web downloaders.** Services that fetch from Google Play on your behalf break every time Google changes its protocol, are rate-limited, or shut down. Many of them no longer work.
 
-| Sistema | Instalação |
+APK Downloader avoids these problems because it fetches the file **straight from Google Play, with your own account**, through apkeep:
+
+- any free app your account can see is available, in its latest version, as soon as it is published;
+- the APK is the original one Google serves, signed by the developer, with no middleman;
+- split APKs come as the original files Google delivers;
+- nothing depends on a third-party server staying online.
+
+## How it works
+
+1. You paste the URL (`https://play.google.com/store/apps/details?id=...`) or the package id.
+2. The first time, the app opens the Google sign-in page in its own window. You sign in as usual; your password is typed only into Google's page.
+3. When sign-in finishes, the app reads the `oauth_token` cookie through the webview's native API, exchanges it for an AAS token with `apkeep`, and stores the token in the system credential store (Keychain, Credential Manager, or Secret Service).
+4. The download runs with `apkeep` (source `google-play`, including split APKs) into the folder you choose.
+
+If Google rejects the sign-in inside the app window, the **guided manual mode** opens the same page in your browser and asks only for the cookie value. The token exchange stays automatic.
+
+## Prerequisite: apkeep
+
+The app uses [apkeep](https://github.com/EFForg/apkeep) **0.17.0 or newer**.
+
+| System | Installation |
 |---|---|
-| Qualquer um, com Rust | `cargo install apkeep` |
-| macOS / Linux, com Homebrew | `brew install apkeep` |
-| Windows / macOS / Linux | baixe o binário em [Releases do apkeep](https://github.com/EFForg/apkeep/releases) e coloque-o no PATH, ou aponte o caminho em *Configurações → apkeep* |
+| Any, with Rust | `cargo install apkeep` |
+| macOS / Linux, with Homebrew | `brew install apkeep` |
+| Windows / macOS / Linux | download the binary from [apkeep Releases](https://github.com/EFForg/apkeep/releases) and put it on your PATH, or point to it in *Settings → apkeep* |
 
-O app procura o `apkeep` no PATH, em `~/.cargo/bin`, `/opt/homebrew/bin`, `/usr/local/bin` e no caminho configurado.
+The app looks for `apkeep` on the PATH, in `~/.cargo/bin`, `/opt/homebrew/bin`, `/usr/local/bin`, and at the configured path.
 
-## Desenvolvimento
+## Coming soon
 
-Requisitos: Rust estável, Node 18+ e as [dependências de sistema do Tauri 2](https://tauri.app/start/prerequisites/) (no Linux: `libwebkit2gtk-4.1-dev`, `libsecret-1-dev` e afins).
+More features are on the way. Ideas on the roadmap:
+
+- Batch downloads (several package ids at once).
+- Choosing a specific app version or architecture.
+- Download history with quick "open folder" and "download again".
+- Merging split APKs into a single installable file.
+- More stores through the `Provider` contract (App Store support is already planned in `src-tauri/src/provider.rs`).
+
+Suggestions are welcome. Open an issue.
+
+## Development
+
+Requirements: stable Rust, Node 18+, and the [Tauri 2 system dependencies](https://tauri.app/start/prerequisites/) (on Linux: `libwebkit2gtk-4.1-dev`, `libsecret-1-dev`, and friends).
 
 ```bash
 npm install
-npm run dev          # app em modo desenvolvimento
-npm run build        # instaladores em target/release/bundle
-cargo test -p apkdl-core   # testes do núcleo (unitários + integração com apkeep falso)
-npm run ui           # só a interface, no navegador, com backend simulado
+npm run dev          # app in development mode
+npm run build        # installers in target/release/bundle
+cargo test -p apkdl-core   # core tests (unit + integration with a fake apkeep)
+npm run ui           # UI only, in the browser, with a mocked backend
 ```
 
-Com `npm run ui`, acrescente `?scenario=setup`, `login_blocked`, `not_found` ou `auth_invalid` à URL para ver as telas de cada situação.
+With `npm run ui`, append `?scenario=setup`, `login_blocked`, `not_found`, or `auth_invalid` to the URL to see the screen for each situation.
 
-### Estrutura
+### Layout
 
 ```
-crates/core/          núcleo em Rust puro, sem dependências externas
+crates/core/          pure Rust core, no external dependencies
   src/input.rs        URL/package id → package id (RF-01, RF-02)
-  src/apkeep.rs       detecção e versão, troca do token, download (RF-03, RF-06, RF-08, RF-10)
-  src/errors.rs       classificação dos erros do apkeep
-  src/mask.rs         mascaramento de tokens
-  src/ini.rs          .ini temporário (permissão 0600, apagado ao fim)
-  src/process.rs      executor: lista de argumentos, nunca shell; cancelamento
-  src/domains.rs      domínios permitidos na janela de login
-  src/bin/fake_apkeep.rs + tests/   apkeep falso e testes com saídas gravadas
-src-tauri/            app Tauri 2
-  src/login.rs        janela de login e captura do cookie (RF-05)
-  src/vault.rs        cofre de credenciais do sistema (RF-07, RF-12)
-  src/provider.rs     contrato de provedor (Google Play hoje; App Store depois)
-  src/commands.rs     comandos chamados pela interface
-ui/                   HTML/CSS/JS sem bundler, pt e en (i18n.js)
+  src/apkeep.rs       detection and version, token exchange, download (RF-03, RF-06, RF-08, RF-10)
+  src/errors.rs       classification of apkeep errors
+  src/mask.rs         token masking
+  src/ini.rs          temporary .ini (mode 0600, deleted at the end)
+  src/process.rs      runner: argument list, never a shell; cancellation
+  src/domains.rs      domains allowed in the sign-in window
+  src/bin/fake_apkeep.rs + tests/   fake apkeep and tests with recorded outputs
+src-tauri/            Tauri 2 app
+  src/login.rs        sign-in window and cookie capture (RF-05)
+  src/vault.rs        system credential store (RF-07, RF-12)
+  src/provider.rs     provider contract (Google Play today; App Store later)
+  src/commands.rs     commands called by the UI
+ui/                   HTML/CSS/JS without a bundler, pt and en (i18n.js)
 ```
 
-### O que falta validar no protótipo
+### Still to validate in the prototype
 
-Itens que a especificação deixa para o protótipo e que o código já isola num único lugar:
+Items the spec leaves for the prototype, each already isolated in a single place in the code:
 
-- **Login nos três webviews** (WebView2, WKWebView, WebKitGTK) e leitura do `oauth_token` pela API de cookies → `src-tauri/src/login.rs`. A página de bloqueio do Google é detectada em `crates/core/src/domains.rs::is_blocked_page`.
-- **Versão mínima do apkeep** → `MIN_VERSION` em `crates/core/src/apkeep.rs`.
-- **Textos de erro reais do apkeep** → os trechos em `crates/core/src/errors.rs` são um ponto de partida. Capture as saídas reais, grave-as em `crates/core/tests/fixtures/` e ajuste os padrões até os testes passarem.
-- **Progresso**: o apkeep não emite progresso interpretável, então o app mostra uma barra indeterminada com o tamanho já gravado em disco.
+- **Sign-in on the three webviews** (WebView2, WKWebView, WebKitGTK) and reading `oauth_token` through the cookie API → `src-tauri/src/login.rs`. Google's block page is detected in `crates/core/src/domains.rs::is_blocked_page`.
+- **Minimum apkeep version** → `MIN_VERSION` in `crates/core/src/apkeep.rs`.
+- **Real apkeep error messages** → the snippets in `crates/core/src/errors.rs` are a starting point. Capture the real outputs, save them in `crates/core/tests/fixtures/`, and adjust the patterns until the tests pass.
+- **Progress**: apkeep emits no parseable progress, so the app shows an indeterminate bar with the size already written to disk.
 
-## Segurança e privacidade
+## Security and privacy
 
-- A senha nunca passa pelo app; nenhum script é injetado na página do Google.
-- O token AAS fica só no cofre do sistema; as configurações (`settings.json`) nunca contêm credenciais.
-- No download, as credenciais vão num `.ini` temporário com permissão só do usuário, apagado ao fim (inclusive em erro ou cancelamento), e não como argumento de linha de comando.
-- Tokens são mascarados antes de aparecer em qualquer mensagem.
-- A janela de login só navega em domínios do Google e mostra o endereço atual no título.
-- Sem telemetria nem servidor do projeto. A checagem de nova versão no GitHub é opcional (`UPDATE_REPO` em `ui/app.js`; vazio desliga).
-- **Sair da conta** apaga o token, limpa os cookies e mostra o link para revogar o dispositivo na conta Google.
+- Your password never goes through the app; no script is injected into Google's page.
+- The AAS token lives only in the system credential store; the settings file (`settings.json`) never contains credentials.
+- During a download, credentials go into a temporary `.ini` readable only by the user and deleted at the end (including on error or cancellation), never as a command-line argument.
+- Tokens are masked before they show up in any message.
+- The sign-in window only navigates Google domains and shows the current address in its title.
+- No telemetry and no project server. The GitHub new-version check is optional (`UPDATE_REPO` in `ui/app.js`; empty turns it off).
+- **Sign out** deletes the token, clears the cookies, and shows the link to revoke the device in your Google account.
 
-Veja [SECURITY.md](SECURITY.md) para relatar falhas.
+See [SECURITY.md](SECURITY.md) to report vulnerabilities.
 
-## Licença
+## License
 
-MIT. Veja [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).

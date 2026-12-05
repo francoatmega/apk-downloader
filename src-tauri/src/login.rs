@@ -1,11 +1,11 @@
-//! Janela de login do Google (RF-05) e captura do cookie `oauth_token`.
+//! Google sign-in window (RF-05) and capture of the `oauth_token` cookie.
 //!
-//! Regras da especificação:
-//! - o cookie é lido pela API nativa de cookies do webview, nunca por JavaScript injetado
-//!   (ele pode ser HttpOnly);
-//! - nenhum script é injetado na página e os campos não são lidos;
-//! - a navegação fica restrita a domínios do Google e o endereço atual aparece no título;
-//! - a troca pelo token AAS acontece logo após a captura, sem clique do usuário.
+//! Rules from the spec:
+//! - the cookie is read through the webview's native cookie API, never by injected JavaScript
+//!   (it may be HttpOnly);
+//! - no script is injected into the page and form fields are never read;
+//! - navigation is restricted to Google domains and the current address shows in the title;
+//! - the AAS token exchange happens right after capture, with no user click.
 
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -16,7 +16,7 @@ use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindow, WebviewWindowBui
 
 pub const LOGIN_LABEL: &str = "google-login";
 pub const EMBEDDED_SETUP: &str = "https://accounts.google.com/EmbeddedSetup";
-/// Página onde o usuário revoga o acesso do dispositivo depois de sair.
+/// Page where the user revokes the device's access after signing out.
 pub const DEVICES_URL: &str = "https://myaccount.google.com/device-activity";
 
 const POLL: Duration = Duration::from_millis(500);
@@ -24,11 +24,11 @@ const TIMEOUT: Duration = Duration::from_secs(10 * 60);
 
 #[derive(Debug)]
 pub enum LoginError {
-    /// O Google recusou o login no navegador embutido → oferecer modo manual.
+    /// Google refused sign-in in the embedded browser → offer manual mode.
     Blocked,
-    /// O usuário fechou a janela.
+    /// The user closed the window.
     Cancelled,
-    /// Tempo esgotado sem cookie → oferecer modo manual.
+    /// Timed out without a cookie → offer manual mode.
     Timeout,
     Webview(String),
 }
@@ -57,7 +57,7 @@ fn find_oauth_cookie(w: &WebviewWindow) -> Option<String> {
             }
         }
     }
-    // Alguns motores só devolvem o cookie na listagem completa.
+    // Some engines only return the cookie in the full listing.
     w.cookies().ok()?.iter().find_map(|c| {
         let domain_ok = c
             .domain()
@@ -67,9 +67,9 @@ fn find_oauth_cookie(w: &WebviewWindow) -> Option<String> {
     })
 }
 
-/// Apaga cookies e dados de sessão dos webviews do app (todos compartilham o mesmo
-/// armazenamento). Usado antes do login, para não reaproveitar um `oauth_token` velho,
-/// e em "Sair da conta" (RF-12).
+/// Clears cookies and session data from the app's webviews (they all share the same
+/// storage). Used before sign-in, so a stale `oauth_token` is never reused,
+/// and on "Sign out" (RF-12).
 pub fn clear_browsing_data(app: &AppHandle) -> Result<(), String> {
     let w = app.get_webview_window("main").ok_or("main window missing")?;
     w.clear_all_browsing_data().map_err(|e| e.to_string())
@@ -81,8 +81,8 @@ pub fn close_login_window(app: &AppHandle) {
     }
 }
 
-/// Abre a janela de login e espera o `oauth_token`. Deve ser chamada de um comando
-/// assíncrono: no Windows, a API de cookies trava se usada na thread principal.
+/// Opens the sign-in window and waits for the `oauth_token`. Must be called from an async
+/// command: on Windows, the cookie API deadlocks if used on the main thread.
 pub async fn capture_oauth_token(app: &AppHandle, title: &str) -> Result<String, LoginError> {
     close_login_window(app);
     clear_browsing_data(app).map_err(LoginError::Webview)?;
