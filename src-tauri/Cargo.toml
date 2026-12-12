@@ -25,3 +25,6 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # already pulled in by Tauri; used only for the sign-in window timer
 tokio = { version = "1", features = ["time"] }
+# Play Store search: one blocking GET of the public results page. rustls (no
+# OpenSSL) + gzip; the HTML is parsed in apkdl-core::search.
+ureq = { version = "2", default-features = false, features = ["tls", "gzip"] }

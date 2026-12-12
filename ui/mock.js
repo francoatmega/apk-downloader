@@ -74,6 +74,16 @@ export function mockTauri() {
     cancel_download: () => {
       cancelled = true;
     },
+    search: async ({ query }) => {
+      await sleep(500);
+      if (/vazio|empty|none/i.test(query)) return [];
+      return [
+        { package_id: "com.whatsapp", title: "WhatsApp", developer: "WhatsApp LLC" },
+        { package_id: "com.facebook.orca", title: "Messenger", developer: "Meta Platforms, Inc." },
+        { package_id: "org.telegram.messenger", title: "Telegram", developer: "Telegram FZ-LLC" },
+        { package_id: "com.instagram.android", title: "Instagram", developer: null },
+      ];
+    },
     reveal: () => null,
     open_link: ({ url }) => window.open(url, "_blank"),
   };

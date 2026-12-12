@@ -124,6 +124,90 @@ async function validateInput() {
   }
 }
 
+// ---------- search ----------
+
+let searchSeq = 0;
+
+function clearSearch() {
+  const list = $("search-results");
+  list.replaceChildren();
+  list.hidden = true;
+  $("search-status").textContent = "";
+  $("search-status").className = "feedback";
+}
+
+async function doSearch() {
+  const query = $("search-input").value.trim();
+  const status = $("search-status");
+  if (!query) {
+    clearSearch();
+    return;
+  }
+  const seq = ++searchSeq;
+  $("search-button").disabled = true;
+  status.textContent = t("search.searching");
+  status.className = "feedback";
+  $("search-results").hidden = true;
+  try {
+    const results = await invoke("search", { query });
+    if (seq !== searchSeq) return;
+    renderResults(results, query);
+  } catch (e) {
+    if (seq !== searchSeq) return;
+    const code = errorCode(e);
+    status.textContent = code === "too_long" ? t("search.too_long") : messageFor(code);
+    status.className = "feedback error";
+    $("search-results").hidden = true;
+    $("search-results").replaceChildren();
+  } finally {
+    if (seq === searchSeq) $("search-button").disabled = false;
+  }
+}
+
+function renderResults(results, query) {
+  const status = $("search-status");
+  const list = $("search-results");
+  if (!results.length) {
+    status.textContent = t("search.none", { q: query });
+    status.className = "feedback";
+    list.hidden = true;
+    list.replaceChildren();
+    return;
+  }
+  status.textContent = t("search.count", { count: results.length });
+  status.className = "feedback ok";
+  // All fields come from Google's HTML (untrusted): only ever set via textContent.
+  list.replaceChildren(
+    ...results.map((r) => {
+      const li = document.createElement("li");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "result-item";
+      const title = document.createElement("span");
+      title.className = "result-title";
+      title.textContent = r.title;
+      const dev = document.createElement("span");
+      dev.className = "result-dev muted";
+      dev.textContent = r.developer ?? "";
+      const pkg = document.createElement("span");
+      pkg.className = "result-pkg muted";
+      pkg.textContent = r.package_id;
+      btn.append(title, dev, pkg);
+      btn.title = r.developer ? `${r.title} — ${r.developer}` : r.title;
+      btn.onclick = () => selectResult(r.package_id);
+      li.append(btn);
+      return li;
+    }),
+  );
+  list.hidden = false;
+}
+
+function selectResult(pkg) {
+  $("app-input").value = pkg;
+  validateInput();
+  startDownload(pkg);
+}
+
 // ---------- download ----------
 
 async function startDownload(pkg) {
@@ -437,6 +521,15 @@ function wireEvents() {
     const st = await invoke("pick_apkeep");
     if (st.ok) await checkApkeep();
   };
+
+  // search
+  $("search-form").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    doSearch();
+  });
+  $("search-input").addEventListener("search", () => {
+    if (!$("search-input").value.trim()) clearSearch();
+  });
 
   // main
   $("app-input").addEventListener("input", validateInput);

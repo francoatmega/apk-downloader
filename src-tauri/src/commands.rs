@@ -426,6 +426,71 @@ pub fn cancel_download(state: State<'_, AppState>) {
     state.cancel_download.store(true, Ordering::SeqCst);
 }
 
+// ---------- search ----------
+
+/// Desktop browser User-Agent: the search page serves a lighter payload to
+/// unknown clients. No personal data is sent — only the query and locale.
+const SEARCH_UA: &str =
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36";
+
+const SEARCH_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(20);
+
+#[derive(Serialize)]
+pub struct SearchResultOut {
+    package_id: String,
+    title: String,
+    developer: Option<String>,
+}
+
+/// One blocking GET of the public results page. Any transport/HTTP failure maps
+/// to the shared `network` error the UI already knows.
+fn fetch_search_page(url: &str, accept_language: &str) -> Result<String, CmdError> {
+    let agent = ureq::AgentBuilder::new().timeout(SEARCH_TIMEOUT).build();
+    agent
+        .get(url)
+        .set("User-Agent", SEARCH_UA)
+        .set("Accept-Language", accept_language)
+        .call()
+        .map_err(|_| CmdError::new("network", ""))?
+        .into_string()
+        .map_err(|_| CmdError::new("network", ""))
+}
+
+/// Searches the Play Store and returns the apps found. No sign-in required: the
+/// results page is public. `apkeep` is not involved here.
+#[tauri::command]
+pub async fn search(state: State<'_, AppState>, query: String) -> CmdResult<Vec<SearchResultOut>> {
+    use apkdl_core::search;
+
+    let query = search::validate_query(&query).map_err(|e| CmdError::new(e.code(), ""))?;
+    let (hl, gl) = state
+        .settings()
+        .locale
+        .as_deref()
+        .map(search::locale_to_hl_gl)
+        .unwrap_or((None, None));
+    let url = search::search_url(&query, hl.as_deref(), gl.as_deref());
+    let accept_language = match &hl {
+        Some(h) => format!("{},en;q=0.8", h.replace('_', "-")),
+        None => "en-US,en;q=0.9".to_string(),
+    };
+
+    let results = tauri::async_runtime::spawn_blocking(move || {
+        fetch_search_page(&url, &accept_language).map(|html| search::parse_results(&html))
+    })
+    .await
+    .map_err(internal)??;
+
+    Ok(results
+        .into_iter()
+        .map(|r| SearchResultOut {
+            package_id: r.package_id,
+            title: r.title,
+            developer: r.developer,
+        })
+        .collect())
+}
+
 #[tauri::command]
 pub fn reveal(app: AppHandle, path: String) -> CmdResult<()> {
     let p = PathBuf::from(&path);

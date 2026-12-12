@@ -30,6 +30,7 @@ pub fn run() {
             commands::logout,
             commands::download,
             commands::cancel_download,
+            commands::search,
             commands::reveal,
             commands::open_link,
         ])

@@ -29,6 +29,15 @@ export const STRINGS = {
     "main.download": "Baixar",
     "main.update": "Nova versão disponível: {v}",
 
+    "search.label": "Buscar apps na Play Store",
+    "search.placeholder": "Nome do app. Ex.: whatsapp",
+    "search.button": "Buscar",
+    "search.or": "ou cole um link / package id",
+    "search.searching": "Buscando…",
+    "search.none": "Nenhum app encontrado para “{q}”.",
+    "search.count": "{count} resultado(s). Toque em um para baixar.",
+    "search.too_long": "Busca muito longa.",
+
     "input.empty": "",
     "input.not_play_url": "Esse endereço não é de um app da Play Store.",
     "input.missing_id": "A URL não traz o parâmetro id=.",
@@ -138,6 +147,15 @@ export const STRINGS = {
     "main.account.none": "none connected",
     "main.download": "Download",
     "main.update": "New version available: {v}",
+
+    "search.label": "Search apps on the Play Store",
+    "search.placeholder": "App name. E.g. whatsapp",
+    "search.button": "Search",
+    "search.or": "or paste a link / package id",
+    "search.searching": "Searching…",
+    "search.none": "No apps found for “{q}”.",
+    "search.count": "{count} result(s). Tap one to download.",
+    "search.too_long": "Search is too long.",
 
     "input.empty": "",
     "input.not_play_url": "This address is not a Play Store app.",

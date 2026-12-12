@@ -32,9 +32,22 @@
           <button type="button" id="update-link" class="link-button"></button>
         </div>
 
+        <form id="search-form" novalidate>
+          <label for="search-input" data-i18n="search.label"></label>
+          <div class="search-row">
+            <input id="search-input" type="search" autocomplete="off" spellcheck="false" autofocus
+                   data-i18n-placeholder="search.placeholder" aria-describedby="search-status" />
+            <button type="submit" id="search-button" class="primary" data-i18n="search.button"></button>
+          </div>
+          <p id="search-status" class="feedback" aria-live="polite"></p>
+        </form>
+        <ul id="search-results" class="results" aria-label="search results" hidden></ul>
+
+        <p class="or-divider"><span data-i18n="search.or"></span></p>
+
         <form id="download-form" novalidate>
           <label for="app-input" data-i18n="main.input.label"></label>
-          <input id="app-input" type="text" autocomplete="off" spellcheck="false" autofocus
+          <input id="app-input" type="text" autocomplete="off" spellcheck="false"
                  data-i18n-placeholder="main.input.placeholder" aria-describedby="input-feedback" />
           <p id="input-feedback" class="feedback" aria-live="polite"></p>
 
